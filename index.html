@@ -1,0 +1,663 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Parent Feedback Form – Mid-Year Review (Grade 3-10)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --brand-primary: #0a2569;
+      --action-primary: #007bff;
+      --text-primary: #212529;
+      --text-light: #ffffff;
+      --bg-body: #f3f4f6;
+      --bg-chat: #ffffff;
+      --bubble-school: #f1f3f5;
+      --bubble-user: #007bff;
+      --radius: 20px;
+      --shadow: 0 4px 12px rgba(0,0,0,0.08);
+      --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes typing {
+        0% { opacity: 0.5; } 50% { opacity: 1; } 100% { opacity: 0.5; }
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Roboto", sans-serif;
+      background-color: var(--bg-body);
+      color: var(--text-primary);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 16px;
+    }
+
+    .chat-container {
+      width: 100%;
+      max-width: 480px;
+      height: 90vh;
+      max-height: 750px;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-chat);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .chat-header {
+      padding: 16px;
+      background: var(--brand-primary);
+      color: var(--text-light);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+    .chat-header img { width: 40px; height: 40px; border-radius: 50%; }
+    .header-title h1 { font-size: 18px; margin: 0; font-weight: 700; line-height: 1.2; }
+    .header-title p { font-size: 13px; margin: 0; opacity: 0.8; }
+
+    .progress-bar { width: 100%; height: 4px; background: rgba(255,255,255,0.2); }
+    .progress-bar-fill { width: 0%; height: 100%; background: #ffffff; transition: width 0.4s ease; }
+
+    .chat-log {
+      flex-grow: 1;
+      padding: 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .chat-bubble {
+      max-width: 85%;
+      padding: 12px 16px;
+      border-radius: var(--radius);
+      margin-bottom: 12px;
+      animation: fadeIn 0.4s;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      transition: all 0.5s ease-out;
+      transform-origin: bottom;
+    }
+    .bubble-school {
+      background: var(--bubble-school);
+      color: var(--text-primary);
+      border-bottom-left-radius: 4px;
+      align-self: flex-start;
+    }
+    .bubble-user {
+      background: var(--bubble-user);
+      color: var(--text-light);
+      border-bottom-right-radius: 4px;
+      align-self: flex-end;
+      font-weight: 500;
+    }
+    .bubble-info {
+        font-size: 14px;
+        font-weight: bold;
+        text-align: center;
+        color: var(--brand-primary);
+        align-self: center;
+        background: none;
+        padding: 8px;
+    }
+    .bubble-error {
+      background-color: #ffebe6;
+      color: #c53030;
+      font-size: 14px;
+      font-weight: 500;
+      align-self: flex-start;
+    }
+
+    .typing-indicator {
+        display: flex; gap: 4px; align-items: center;
+        padding: 12px 16px;
+        background: var(--bubble-school);
+        border-radius: var(--radius);
+        border-bottom-left-radius: 4px;
+        align-self: flex-start;
+    }
+    .typing-indicator span {
+        width: 8px; height: 8px; background-color: #adb5bd;
+        border-radius: 50%; animation: typing 1s infinite;
+    }
+    .typing-indicator span:nth-child(2) { animation-delay: 0.2s; }
+    .typing-indicator span:nth-child(3) { animation-delay: 0.4s; }
+
+    .chat-input-area {
+      padding: 16px;
+      background: var(--bg-chat);
+      border-top: 1px solid #dee2e6;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .input-wrapper { display: flex; gap: 10px; }
+    .form-control {
+      width: 100%;
+      padding: 12px 16px;
+      border: 1px solid #ced4da;
+      border-radius: 99px;
+      font-size: 16px;
+      font-family: inherit;
+      outline: none;
+      transition: var(--transition);
+    }
+    .form-control:focus {
+      border-color: var(--action-primary);
+      box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.15);
+    }
+    .btn-send {
+      border: none;
+      background: var(--action-primary);
+      color: white;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      transition: var(--transition);
+    }
+    .btn-send:hover { background: #0056b3; }
+    .btn-send svg { width: 24px; height: 24px; }
+
+    .choice-buttons {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+        gap: 10px;
+    }
+    .choice-btn {
+        padding: 12px 8px;
+        font-size: 15px;
+        font-weight: 500;
+        border: 1px solid #ced4da;
+        border-radius: 12px;
+        background: white;
+        cursor: pointer;
+        transition: var(--transition);
+        line-height: 1.3;
+        text-align: center;
+    }
+    .choice-btn:hover { border-color: #aab5c0; }
+    .choice-btn.selected {
+        border-color: var(--action-primary);
+        background-color: #eaf2ff;
+        color: var(--action-primary);
+        font-weight: 700;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    }
+
+    .btn-submit-choices {
+        width: 100%;
+        margin-top: 8px;
+        padding: 14px;
+        font-size: 16px;
+        font-weight: 700;
+        border: none;
+        border-radius: 12px;
+        background: var(--action-primary);
+        color: white;
+        cursor: pointer;
+        transition: var(--transition);
+    }
+    .btn-submit-choices:hover { background: #0056b3; }
+
+    .rating-emoji-buttons {
+      display: flex;
+      justify-content: space-around;
+      align-items: flex-start;
+      padding-top: 8px;
+    }
+
+    .rating-item-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      flex: 1 1 0;
+      min-width: 60px;
+    }
+
+    .rating-emoji-btn {
+        width: 48px; height: 48px;
+        font-size: 24px;
+        border: 2px solid #ced4da;
+        border-radius: 50%;
+        background: white;
+        cursor: pointer;
+        transition: var(--transition);
+        display: grid;
+        place-items: center;
+    }
+    .rating-emoji-btn:hover {
+        transform: scale(1.1);
+        border-color: var(--action-primary);
+    }
+    .rating-emoji-btn.selected {
+      background-color: var(--action-primary);
+      border-color: var(--action-primary);
+      color: white;
+      transform: scale(1.1);
+      box-shadow: 0 5px 15px rgba(0, 123, 255, 0.3);
+    }
+
+    .rating-label {
+      font-size: 12px;
+      color: #495057;
+      font-weight: 500;
+      text-align: center;
+      line-height: 1.2;
+    }
+  </style>
+</head>
+<body>
+  <div class="chat-container">
+    <header class="chat-header">
+      <img src="https://i.postimg.cc/pXSmVHBN/unnamed.jpg" alt="School Logo" />
+      <div class="header-title" id="header-title">
+        <h1>Jain English Medium School</h1>
+        <p>Parent Feedback (Grade 3-10)</p>
+      </div>
+    </header>
+    <div class="progress-bar"><div class="progress-bar-fill" id="progress-bar"></div></div>
+
+    <div class="chat-log" id="chat-log"></div>
+    <div class="chat-input-area" id="input-area"></div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const chatLog = document.getElementById('chat-log');
+      const inputArea = document.getElementById('input-area');
+      const progressBar = document.getElementById('progress-bar');
+      const headerTitle = document.getElementById('header-title');
+
+      let selectedLang = 'en';
+      let questionQueue = [];
+      const formData = {};
+      const translations = {};
+      let questionFlow = [];
+
+      const setupForm = () => {
+        translations.common = {
+          langSelect: { type: 'language', text: "Please select your preferred language." },
+          gradeSelect: {
+            en: { text: "Please select your child's class to begin.", options: ['Grade 3', 'Grade 4', 'Grade 5', 'Grade 6', 'Grade 7', 'Grade 8', 'Grade 9', 'Grade 10'] },
+            te: { text: "ప్రారంభించడానికి దయచేసి మీ పిల్లల తరగతిని ఎంచుకోండి.", options: ['3వ తరగతి', '4వ తరగతి', '5వ తరగతి', '6వ తరగతి', '7వ తరగతి', '8వ తరగతి', '9వ తరగతి', '10వ తరగతి'] },
+            hi: { text: "शुरू करने के लिए कृपया अपने बच्चे की कक्षा चुनें।", options: ['कक्षा 3', 'कक्षा 4', 'कक्षा 5', 'कक्षा 6', 'कक्षा 7', 'कक्षा 8', 'कक्षा 9', 'कक्षा 10'] },
+            kn: { text: "ಪ್ರಾರಂಭಿಸಲು ದಯವಿಟ್ಟು ನಿಮ್ಮ ಮಗುವಿನ ತರಗತಿಯನ್ನು ಆಯ್ಕೆಮಾಡಿ.", options: ['3 ನೇ ತರಗತಿ', '4 ನೇ ತರಗತಿ', '5 ನೇ ತರಗತಿ', '6 ನೇ ತರಗತಿ', '7 ನೇ ತರಗತಿ', '8 ನೇ ತರಗತಿ', '9 ನೇ ತರಗತಿ', '10 ನೇ ತರಗತಿ'] },
+          },
+          ratingEmojis: { 1: '😞', 2: '😐', 3: '😊', 4: '😄', 5: '🤩' },
+          ratingTooltips: {
+            en: { 1: 'Very Poor', 2: 'Poor', 3: 'Average', 4: 'Good', 5: 'Excellent' },
+            te: { 1: 'చాలా తక్కువ', 2: 'తక్కువ', 3: 'సాధారణం', 4: 'మంచిది', 5: 'అద్భుతం' },
+            hi: { 1: 'बहुत खराब', 2: 'खराब', 3: 'औसत', 4: 'अच्छा', 5: 'उत्कृष्ट' },
+            kn: { 1: 'ತುಂಬಾ ಕಳಪೆ', 2: 'ಕಳಪೆ', 3: 'ಸರಾಸರಿ', 4: 'ಒಳ್ಳೆಯದು', 5: 'ಅತ್ಯುತ್ತಮ' },
+          },
+          mobileError: {
+            en: "Please enter a valid 10-digit mobile number.", te: "దయచేసి చెల్లుబాటు అయ్యే 10-అంకెల మొబైల్ నంబర్‌ను నమోదు చేయండి.",
+            hi: "कृपया एक मान्य 10-अंकीय मोबाइल नंबर दर्ज करें।", kn: "ದಯವಿಟ್ಟು ಮಾನ್ಯವಾದ 10-ಅಂಕಿಯ ಮೊಬೈಲ್ ಸಂಖ್ಯೆಯನ್ನು ನಮೂದಿಸಿ."
+          },
+          subjectFollowupOptions: {
+            en: { options: ['Subject knowledge', 'Explanation clarity', 'Discipline in class', 'Homework & corrections', 'Doubt solving', 'Child’s interest', 'No Issues / Skip'], submit: 'Submit Selections' },
+            te: { options: ['విషయ పరిజ్ఞానం', 'వివరణ స్పష్టత', 'తరగతిలో క్రమశిక్షణ', 'హోంవర్క్ & దిద్దుబాట్లు', 'సందేహ నివృత్తి', 'పిల్లల ఆసక్తి', 'సమస్యలు లేవు / వదిలివేయి'], submit: 'ఎంపికలను సమర్పించు' },
+            hi: { options: ['विषय ज्ञान', 'स्पष्टीकरण की स्पष्टता', 'कक्षा में अनुशासन', 'होमवर्क और सुधार', 'संदेह समाधान', 'बच्चे की रुचि', 'कोई समस्या नहीं / छोड़ें'], submit: 'चयन सबमिट करें' },
+            kn: { options: ['ವಿಷಯ ಜ್ಞಾನ', 'ವಿವರಣೆಯ ಸ್ಪಷ್ಟತೆ', 'ತರಗತಿಯಲ್ಲಿ ಶಿಸ್ತು', 'ಮನೆಕೆಲಸ ಮತ್ತು ತಿದ್ದುಪಡಿಗಳು', 'ಸಂದೇಹ ನಿವಾರಣೆ', 'ಮಗುವಿನ ಆಸಕ್ತಿ', 'ಯಾವುದೇ ಸಮಸ್ಯೆ ಇಲ್ಲ / ಬಿಟ್ಟುಬಿಡಿ'], submit: 'ಆಯ್ಕೆಗಳನ್ನು ಸಲ್ಲಿಸಿ' },
+          }
+        };
+
+        const buildFormTranslations = (lang) => {
+            const subjects = {
+                en: { eng: 'English', mat: 'Mathematics', sci: 'Science', soc: 'Social Studies', hin: 'Hindi', tel: 'Telugu', com: 'Computer', art: 'Art/Craft', pt: 'PT/Sports', val: 'Value Education' },
+                te: { eng: 'ఇంగ్లీష్', mat: 'గణితం', sci: 'సైన్స్', soc: 'సోషల్ స్టడీస్', hin: 'హిందీ', tel: 'తెలుగు', com: 'కంప్యూటర్', art: 'ఆర్ట్/క్రాఫ్ట్', pt: 'పీటీ/స్పోర్ట్స్', val: 'విలువ విద్య' },
+                hi: { eng: 'अंग्रेजी', mat: 'गणित', sci: 'विज्ञान', soc: 'सामाजिक अध्ययन', hin: 'हिन्दी', tel: 'तेलुगु', com: 'कंप्यूटर', art: 'कला/शिल्प', pt: 'पीटी/खेल', val: 'मूल्य शिक्षा' },
+                kn: { eng: 'ಇಂಗ್ಲಿಷ್', mat: 'ಗಣಿತ', sci: 'ವಿಜ್ಞಾನ', soc: 'ಸಮಾಜ ವಿಜ್ಞಾನ', hin: 'ಹಿಂದಿ', tel: 'ತೆಲುಗು', com: 'ಕಂಪ್ಯೂಟರ್', art: 'ಕಲೆ/ಕರಕುಶಲ', pt: 'ಪಿಟಿ/ಕ್ರೀಡೆ', val: 'ಮೌಲ್ಯ ಶಿಕ್ಷಣ' },
+            };
+            const t = (phrases) => phrases[lang] || phrases['en'];
+
+            let questions = {
+                'title': t({en: "Parent Feedback (Grade 3-10)", te: "తల్లిదండ్రుల అభిప్రాయం (3-10 తరగతులు)", hi: "अभिभावक प्रतिक्रिया (कक्षा 3-10)", kn: "ಪೋಷಕರ ಪ್ರತಿಕ್ರಿಯೆ (3-10 ನೇ ತರಗತಿ)"}),
+                'description': { type: 'info', text: t({en: "Your feedback helps us improve academics, discipline, teaching, and administration. Kindly rate genuinely.", te: "మీ అభిప్రాయం మాకు విద్యా, క్రమశిక్షణ, బోధన మరియు పరిపాలనను మెరుగుపరచడంలో సహాయపడుతుంది. దయచేసి నిజాయితీగా రేట్ చేయండి.", hi: "आपकी प्रतिक्रिया हमें शिक्षा, अनुशासन, शिक्षण और प्रशासन में सुधार करने में मदद करती है। कृपया ईमानदारी से रेट करें।", kn: "ನಿಮ್ಮ ಪ್ರತಿಕ್ರಿಯೆಯು ಶೈಕ್ಷಣಿಕ, ಶಿಸ್ತು, ಬೋಧನೆ ಮತ್ತು ಆಡಳಿತವನ್ನು ಸುಧಾರಿಸಲು ನಮಗೆ ಸಹಾಯ ಮಾಡುತ್ತದೆ. ದಯವಿಟ್ಟು ನಿಜವಾಗಿಯೂ ರೇಟ್ ಮಾಡಿ."}) },
+                's1_title': { type: 'info', text: t({en: "--- Student Details ---", te: "--- విద్యార్థి వివరాలు ---", hi: "--- छात्र विवरण ---", kn: "--- ವಿದ್ಯಾರ್ಥಿ ವಿವರಗಳು ---"}) },
+                's1_studentName': { type: 'text', text: t({en:"Student Name:", te:"విద్యార్థి పేరు:", hi:"छात्र का नाम:", kn:"ವಿದ್ಯಾರ್ಥಿಯ ಹೆಸರು:"}), placeholder: t({en:"Type your answer...", te:"మీ సమాధానం టైప్ చేయండి...", hi:"अपना उत्तर टाइप करें...", kn:"ನಿಮ್ಮ ಉತ್ತರವನ್ನು ಟೈಪ್ ಮಾಡಿ..."}) },
+                's1_parentName': { type: 'text', text: t({en:"Parent Name:", te:"తల్లిదండ్రుల పేరు:", hi:"अभिभावक का नाम:", kn:"ಪೋಷಕರ ಹೆಸರು:"}), placeholder: t({en:"Type your answer...", te:"మీ సమాధానం టైప్ చేయండి...", hi:"अपना उत्तर टाइप करें...", kn:"ನಿಮ್ಮ ಉತ್ತರವನ್ನು ಟೈಪ್ ಮಾಡಿ..."}) },
+                's1_mobile': { type: 'text', text: t({en:"Mobile Number:", te:"మొబైల్ నంబర్:", hi:"मोबाइल नंबर:", kn:"ಮೊಬೈಲ್ ಸಂಖ್ಯೆ:"}), placeholder: t({en:"Enter 10-digit number...", te:"10-అంకెల నంబర్‌ను నమోదు చేయండి...", hi:"10-अंकीय नंबर दर्ज करें...", kn:"10-ಅಂಕಿಯ ಸಂಖ್ಯೆಯನ್ನು ನಮೂದಿಸಿ..."}) },
+                's2_title': { type: 'info', text: t({en: "--- Subject Teachers ---", te: "--- విషయ ఉపాధ్యాయులు ---", hi: "--- विषय शिक्षक ---", kn: "--- ವಿಷಯ ಶಿಕ್ಷಕರು ---"}) },
+            };
+            
+            for (const key in subjects[lang]) {
+                const subjectName = subjects[lang][key];
+                questions[`s2_${key}_overall`] = { type: 'rating_1_5', text: t({en: `How would you rate the ${subjectName} Teacher overall?`, te: `మీరు ${subjectName} టీచర్‌ను మొత్తం మీద ఎలా రేట్ చేస్తారు?`, hi: `आप ${subjectName} शिक्षक को कुल मिलाकर कैसे रेट करेंगे?`, kn: `ನೀವು ಒಟ್ಟಾರೆಯಾಗಿ ${subjectName} ಶಿಕ್ಷಕರನ್ನು ಹೇಗೆ ರೇಟ್ ಮಾಡುತ್ತೀರಿ?`})};
+                questions[`s2_${key}_followup`] = { type: 'choice_multi', text: t({en: `Which area(s) for the ${subjectName} Teacher need improvement?`, te: `${subjectName} టీచర్ కోసం ఏయే ప్రాంతాలలో మెరుగుదల అవసరం?`, hi: `${subjectName} शिक्षक के लिए किन क्षेत्रों में सुधार की आवश्यकता है?`, kn: `${subjectName} ಶಿಕ್ಷಕರಿಗೆ ಯಾವ ಕ್ಷೇತ್ರ(ಗಳಲ್ಲಿ) ಸುಧಾರಣೆ ಬೇಕು?`})};
+            }
+            
+            Object.assign(questions, {
+                's2_comment': { type: 'text', text: t({en:"Any overall comments about subject teaching?", te:"విషయ బోధన గురించి ఏవైనా మొత్తం వ్యాఖ్యలు ఉన్నాయా?", hi:"विषय शिक्षण के बारे में कोई समग्र टिप्पणी?", kn:"ವಿಷಯ ಬೋಧನೆಯ ಬಗ್ಗೆ ಯಾವುದೇ ಒಟ್ಟಾರೆ ಪ್ರತಿಕ್ರಿಯೆ ಇದೆಯೇ?"}), placeholder: t({en:"Mention subject/teacher if needed...", te:"అవసరమైతే విషయం/ఉపాధ్యాయుడిని పేర్కొనండి...", hi:"यदि आवश्यक हो तो विषय/शिक्षक का उल्लेख करें...", kn:"ಅಗತ್ಯವಿದ್ದರೆ ವಿಷಯ/ಶಿಕ್ಷಕರನ್ನು ಉಲ್ಲೇಖಿಸಿ..."}) },
+                's3_title': {type: 'info', text: t({en: "--- Class Teacher Feedback ---", te: "--- క్లాస్ టీచర్ ఫీడ్‌బ్యాక్ ---", hi: "--- कक्षा शिक्षक प्रतिक्रिया ---", kn: "--- ವರ್ಗ ಶಿಕ್ಷಕರ ಪ್ರತಿಕ್ರಿಯೆ ---"})},
+                's3_management': {type: 'rating_1_5', text: t({en: "Classroom management", te: "తరగతి గది నిర్వహణ", hi: "कक्षा प्रबंधन", kn: "ತರಗತಿ ನಿರ್ವಹಣೆ"})},
+                's3_followup': {type: 'rating_1_5', text: t({en: "Academic follow-up", te: "విద్యాపరమైన ఫాలో-అప్", hi: "अकादमिक फॉलो-अप", kn: "ಶೈಕ್ಷಣಿಕ ಅನುಸರಣೆ"})},
+                's3_communication': {type: 'rating_1_5', text: t({en: "Communication with parents", te: "తల్లిదండ్రులతో కమ్యూనికేషన్", hi: "अभिभावकों के साथ संचार", kn: "ಪೋಷಕರೊಂದಿಗೆ ಸಂವಹನ"})},
+                's3_monitoring': {type: 'rating_1_5', text: t({en: "Behavioural monitoring", te: "ప్రవర్తనా పర్యవేక్షణ", hi: "व्यावहारिक निगरानी", kn: "ನಡವಳಿಕೆಯ ಮೇಲ್ವಿಚಾರಣೆ"})},
+                's3_punctuality': {type: 'rating_1_5', text: t({en: "Attendance and punctuality", te: "హాజరు మరియు సమయపాలన", hi: "उपस्थिति और समय की पाबंदी", kn: "ಹಾಜರಾತಿ ಮತ್ತು ಸಮಯಪ್ರಜ್ಞೆ"})},
+                's3_comment': {type: 'text', text: t({en: "Any comments for the Class Teacher?", te: "క్లాస్ టీచర్‌కు ఏవైనా వ్యాఖ్యలు ఉన్నాయా?", hi: "कक्षा शिक्षक के लिए कोई टिप्पणी?", kn: "ವರ್ಗ ಶಿಕ್ಷಕರಿಗೆ ಯಾವುದೇ ಕಾಮೆಂಟ್‌ಗಳಿವೆಯೇ?"}), placeholder: t({en: "Type comment or 'none'", te: "వ్యాఖ్యను లేదా 'none' అని టైప్ చేయండి", hi: "टिप्पणी टाइप करें या 'कोई नहीं'", kn: "ಕಾಮೆಂಟ್ ಟೈಪ್ ಮಾಡಿ ಅಥವಾ 'ಯಾವುದೂ ಇಲ್ಲ'"})},
+                's4_title': {type: 'info', text: t({en: "--- High School / Primary Coordinator ---", te: "--- ఉన్నత పాఠశాల / ప్రాథమిక సమన్వయకర్త ---", hi: "--- हाई स्कूल / प्राथमिक समन्वयक ---", kn: "--- ಪ್ರೌಢಶಾಲಾ / ಪ್ರಾಥಮಿಕ ಸಂಯೋಜಕ ---"})},
+                's4_supervision': {type: 'rating_1_5', text: t({en: "Classroom supervision", te: "తరగతి గదుల పర్యవేక్షణ", hi: "कक्षा पर्यवेक्षण", kn: "ತರಗತಿ ಮೇಲ್ವಿಚಾರಣೆ"})},
+                's4_discipline': {type: 'rating_1_5', text: t({en: "Discipline monitoring", te: "క్రమశిక్షణ పర్యవేక్షణ", hi: "अनुशासन की निगरानी", kn: "ಶಿಸ್ತು ಮೇಲ್ವಿಚಾರಣೆ"})},
+                's4_guidance': {type: 'rating_1_5', text: t({en: "Teacher guidance & support", te: "ఉపాధ్యాయులకు మార్గదర్శకత్వం & మద్దతు", hi: "शिक्षक मार्गदर्शन और समर्थन", kn: "ಶಿಕ್ಷಕರ ಮಾರ್ಗದರ್ಶನ ಮತ್ತು ಬೆಂಬಲ"})},
+                's4_availability': {type: 'rating_1_5', text: t({en: "Availability & responsiveness", te: "లభ్యత & ప్రతిస్పందన", hi: "उपलब्धता और जवाबदेही", kn: "ಲಭ್ಯತೆ ಮತ್ತು ಸ್ಪಂದಿಸುವಿಕೆ"})},
+                's4_planning': {type: 'rating_1_5', text: t({en: "Academic planning", te: "విద్యా ప్రణాళిక", hi: "अकादमिक योजना", kn: "ಶೈಕ್ಷಣಿಕ ಯೋಜನೆ"})},
+                's4_comment': {type: 'text', text: t({en: "Any comments for the Coordinator?", te: "సమన్వయకర్తకు ఏవైనా వ్యాఖ్యలు ఉన్నాయా?", hi: "समन्वयक के लिए कोई टिप्पणी?", kn: "ಸಂಯೋಜಕರಿಗೆ ಯಾವುದೇ ಕಾಮೆಂಟ್‌ಗಳಿವೆಯೇ?"}), placeholder: t({en: "Type comment or 'none'", te: "వ్యాఖ్యను లేదా 'none' అని టైప్ చేయండి", hi: "टिप्पणी टाइप करें या 'कोई नहीं'", kn: "ಕಾಮೆಂಟ್ ಟೈಪ್ ಮಾಡಿ ಅಥವಾ 'ಯಾವುದೂ ಇಲ್ಲ'"})},
+                's5_title': {type: 'info', text: t({en: "--- Vice Principal Feedback ---", te: "--- వైస్ ప్రిన్సిపాల్ ఫీడ్‌బ్యాక్ ---", hi: "--- उप प्रधानाचार्य प्रतिक्रिया ---", kn: "--- ಉಪ ಪ್ರಾಂಶುಪಾಲರ ಪ್ರತಿಕ್ರಿಯೆ ---"})},
+                's5_discipline': {type: 'rating_1_5', text: t({en: "Handling discipline matters", te: "క్రమశిక్షణ విషయాలను నిర్వహించడం", hi: "अनुशासन संबंधी मामले संभालना", kn: "ಶಿಸ್ತು ವಿಷಯಗಳನ್ನು ನಿಭಾಯಿಸುವುದು"})},
+                's5_academic': {type: 'rating_1_5', text: t({en: "Academic monitoring", te: "విద్యా పర్యవేక్షణ", hi: "अकादमिक निगरानी", kn: "ಶೈಕ್ಷಣಿಕ ಮೇಲ್ವಿಚಾರಣೆ"})},
+                's5_professional': {type: 'rating_1_5', text: t({en: "Professional behaviour", te: "వృత్తిపరమైన ప్రవర్తన", hi: "व्यावसायिक व्यवहार", kn: "ವೃತ್ತಿಪರ ನಡವಳಿಕೆ"})},
+                's5_visibility': {type: 'rating_1_5', text: t({en: "Visibility inside campus", te: "క్యాంపస్‌లో కనిపించడం", hi: "परिसर के अंदर दृश्यता", kn: "ಕ್ಯಾಂಪಸ್ ಒಳಗೆ ಗೋಚರತೆ"})},
+                's5_approachable': {type: 'rating_1_5', text: t({en: "Approachability to parents", te: "తల్లిదండ్రులకు అందుబాటులో ఉండటం", hi: "अभिभावकों के लिए सुलभता", kn: "ಪೋಷಕರಿಗೆ ಲಭ್ಯತೆ"})},
+                's5_comment': {type: 'text', text: t({en: "Any comments for the Vice Principal?", te: "వైస్ ప్రిన్సిపాల్‌కు ఏవైనా వ్యాఖ్యలు ఉన్నాయా?", hi: "उप प्रधानाचार्य के लिए कोई टिप्पणी?", kn: "ಉಪ ಪ್ರಾಂಶುಪಾಲರಿಗೆ ಯಾವುದೇ ಕಾಮೆಂಟ್‌ಗಳಿವೆಯೇ?"}), placeholder: t({en: "Type comment or 'none'", te: "వ్యాఖ్యను లేదా 'none' అని టైప్ చేయండి", hi: "टिप्पणी टाइप करें या 'कोई नहीं'", kn: "ಕಾಮೆಂಟ್ ಟೈಪ್ ಮಾಡಿ ಅಥವಾ 'ಯಾವುದೂ ಇಲ್ಲ'"})},
+                's6_title': {type: 'info', text: t({en: "--- Principal Feedback ---", te: "--- ప్రిన్సిపాల్ ఫీడ్‌బ్యాక్ ---", hi: "--- प्रधानाचार्य प्रतिक्रिया ---", kn: "--- ಪ್ರಾಂಶುಪಾಲರ ಪ್ರತಿಕ್ರಿಯೆ ---"})},
+                's6_culture': {type: 'rating_1_5', text: t({en: "Discipline & safety culture", te: "క్రమశిక్షణ & భద్రతా సంస్కృతి", hi: "अनुशासन और सुरक्षा संस्कृति", kn: "ಶಿಸ್ತು ಮತ್ತು ಸುರಕ್ಷತಾ ಸಂಸ್ಕೃತಿ"})},
+                's6_academics': {type: 'rating_1_5', text: t({en: "Quality of academics", te: "విద్యా నాణ్యత", hi: "शिक्षा की गुणवत्ता", kn: "ಶೈಕ್ಷಣಿಕ ಗುಣಮಟ್ಟ"})},
+                's6_leadership': {type: 'rating_1_5', text: t({en: "Leadership visibility", te: "నాయకత్వం కనిపించడం", hi: "नेतृत्व की दृश्यता", kn: "ನಾಯಕತ್ವದ ಗೋಚರತೆ"})},
+                's6_action': {type: 'rating_1_5', text: t({en: "Action on complaints", te: "ఫిర్యాదులపై చర్య", hi: "शिकायतों पर कार्रवाई", kn: "ದೂರುಗಳ ಮೇಲೆ ಕ್ರಮ"})},
+                's6_improvements': {type: 'rating_1_5', text: t({en: "Improvements made this year", te: "ఈ సంవత్సరం చేసిన మెరుగుదలలు", hi: "इस साल किए गए सुधार", kn: "ಈ ವರ್ಷ ಮಾಡಿದ ಸುಧಾರಣೆಗಳು"})},
+                's6_comment': {type: 'text', text: t({en: "Any comments for the Principal?", te: "ప్రిన్సిపాల్‌కు ఏవైనా వ్యాఖ్యలు ఉన్నాయా?", hi: "प्रधानाचार्य के लिए कोई टिप्पणी?", kn: "ಪ್ರಾಂಶುಪಾಲರಿಗೆ ಯಾವುದೇ ಕಾಮೆಂಟ್‌ಗಳಿವೆಯೇ?"}), placeholder: t({en: "Type comment or 'none'", te: "వ్యాఖ్యను లేదా 'none' అని టైప్ చేయండి", hi: "टिप्पणी टाइप करें या 'कोई नहीं'", kn: "ಕಾಮೆಂಟ್ ಟೈಪ್ ಮಾಡಿ ಅಥವಾ 'ಯಾವುದೂ ಇಲ್ಲ'"})},
+                's7_title': {type: 'info', text: t({en: "--- Student Behaviour & Discipline ---", te: "--- విద్యార్థి ప్రవర్తన & క్రమశిక్షణ ---", hi: "--- छात्र व्यवहार और अनुशासन ---", kn: "--- ವಿದ್ಯಾರ್ಥಿ ನಡವಳಿಕೆ ಮತ್ತು ಶಿಸ್ತು ---"})},
+                's7_bullying': {type: 'rating_1_5', text: t({en: "Bullying control", te: "బుల్లీయింగ్ నియంత్రణ", hi: "बदमाशी पर नियंत्रण", kn: "ಬೆದರಿಸುವಿಕೆ ನಿಯಂತ್ರಣ"})},
+                's7_mobile': {type: 'rating_1_5', text: t({en: "Mobile phone restrictions", te: "మొబైల్ ఫోన్ ఆంక్షలు", hi: "मोबाइल फोन पर प्रतिबंध", kn: "ಮೊಬೈಲ್ ಫೋನ್ ನಿರ್ಬಂಧಗಳು"})},
+                's7_social': {type: 'rating_1_5', text: t({en: "Social media influence on campus", te: "క్యాంపస్‌లో సోషల్ మీడియా ప్రభావం", hi: "परिसर में सोशल मीडिया का प्रभाव", kn: "ಕ್ಯಾಂಪಸ್‌ನಲ್ಲಿ ಸಾಮಾಜಿಕ ಮಾಧ್ಯಮದ ಪ್ರಭಾವ"})},
+                's7_seriousness': {type: 'rating_1_5', text: t({en: "Seriousness in classroom", te: "తరగతి గదిలో గంభీరత", hi: "कक्षा में गंभीरता", kn: "ತರಗತಿಯಲ್ಲಿ ಗಂಭೀರತೆ"})},
+                's7_peer': {type: 'rating_1_5', text: t({en: "Peer discipline environment", te: "సహచరుల క్రమశిక్షణ వాతావరణం", hi: "सहकर्मी अनुशासन का माहौल", kn: "ಸಹವರ್ತಿಗಳ ಶಿಸ್ತಿನ ಪರಿಸರ"})},
+                's8_title': {type: 'info', text: t({en: "--- Exams & Evaluation ---", te: "--- పరీక్షలు & మూల్యాంకనం ---", hi: "--- परीक्षा और मूल्यांकन ---", kn: "--- ಪರೀಕ್ಷೆಗಳು ಮತ್ತು ಮೌಲ್ಯಮಾಪನ ---"})},
+                's8_quality': {type: 'rating_1_5', text: t({en: "Paper quality & fairness", te: "ప్రశ్నపత్రం నాణ్యత & నిష్పక్షపాతత", hi: "पेपर की गुणवत्ता और निष्पक्षता", kn: "ಪ್ರಶ್ನೆಪತ್ರಿಕೆಯ ಗುಣಮಟ್ಟ ಮತ್ತು ನ್ಯಾಯಸಮ್ಮತತೆ"})},
+                's8_timely': {type: 'rating_1_5', text: t({en: "Timely marks entry", te: "సమయానికి మార్కుల నమోదు", hi: "समय पर अंक प्रविष्टि", kn: "ಸಮಯೋಚಿತ ಅಂಕಗಳ ನಮೂದು"})},
+                's8_feedback': {type: 'rating_1_5', text: t({en: "Feedback given to students", te: "విద్యార్థులకు ఇచ్చిన ఫీడ్‌బ్యాక్", hi: "छात्रों को दी गई प्रतिक्रिया", kn: "ವಿದ್ಯಾರ್ಥಿಗಳಿಗೆ ನೀಡಿದ ಪ್ರತಿಕ್ರಿಯೆ"})},
+                's8_supervision': {type: 'rating_1_5', text: t({en: "Exam supervision discipline", te: "పరీక్ష పర్యవేక్షణ క్రమశిక్షణ", hi: "परीक्षा पर्यवेक्षण अनुशासन", kn: "ಪರೀಕ್ಷಾ ಮೇಲ್ವಿಚಾರಣಾ ಶಿಸ್ತು"})},
+                's9_title': {type: 'info', text: t({en: "--- School Facilities ---", te: "--- పాఠశాల సౌకర్యాలు ---", hi: "--- विद्यालय की सुविधाएँ ---", kn: "--- ಶಾಲಾ ಸೌಲಭ್ಯಗಳು ---"})},
+                's9_classroom': {type: 'rating_1_5', text: t({en: "Classroom environment", te: "తరగతి గది వాతావరణం", hi: "कक्षा का वातावरण", kn: "ತರಗತಿಯ ಪರಿಸರ"})},
+                's9_lab': {type: 'rating_1_5', text: t({en: "Laboratory usage (6–10)", te: "ప్రయోగశాల వినియోగం (6–10)", hi: "प्रयोगशाला का उपयोग (6-10)", kn: "ಪ್ರಯೋಗಾಲಯ ಬಳಕೆ (6-10)"})},
+                's9_library': {type: 'rating_1_5', text: t({en: "Library access", te: "గ్రంథాలయ ప్రవేశం", hi: "पुस्तकालय तक पहुँच", kn: "ಗ್ರಂಥಾಲಯ ಪ್ರವೇಶ"})},
+                's9_washroom': {type: 'rating_1_5', text: t({en: "Washroom cleanliness", te: "వాష్‌రూమ్ శుభ్రత", hi: "शौचालय की सफाई", kn: "ಶೌಚಾಲಯದ ಸ್ವಚ್ಛತೆ"})},
+                's9_water': {type: 'rating_1_5', text: t({en: "Drinking water safety", te: "తాగునీటి భద్రత", hi: "पीने के पानी की सुरक्षा", kn: "ಕುಡಿಯುವ ನೀರಿನ ಸುರಕ್ಷತೆ"})},
+                's9_playground': {type: 'rating_1_5', text: t({en: "Playground & sports", te: "ఆట స్థలం & క్రీడలు", hi: "खेल का मैदान और खेल", kn: "ಆಟದ ಮೈದಾನ ಮತ್ತು ಕ್ರೀಡೆ"})},
+                's10_title': {type: 'info', text: t({en: "--- Communication ---", te: "--- కమ్యూనికేషన్ ---", hi: "--- संचार ---", kn: "--- ಸಂವಹನ ---"})},
+                's10_diary': {type: 'rating_1_5', text: t({en: "Diary usage", te: "డైరీ వాడకం", hi: "डायरी का उपयोग", kn: "ಡೈರಿ ಬಳಕೆ"})},
+                's10_portal': {type: 'rating_1_5', text: t({en: "Portal/WhatsApp clarity", te: "పోర్టల్/వాట్సాప్ స్పష్టత", hi: "पोर्टल/व्हाट्सएप की स्पष्टता", kn: "ಪೋರ್ಟಲ್/ವಾಟ್ಸಾಪ್ ಸ್ಪಷ್ಟತೆ"})},
+                's10_meetings': {type: 'rating_1_5', text: t({en: "Parent meeting usefulness", te: "తల్లిదండ్రుల సమావేశం యొక్క ఉపయోగం", hi: "अभिभावक बैठक की उपयोगिता", kn: "ಪೋಷಕರ ಸಭೆಯ ಉಪಯುಕ್ತತೆ"})},
+                's10_circulars': {type: 'rating_1_5', text: t({en: "Timely circulars", te: "సమయానుకూల సర్క్యులర్లు", hi: "समय पर परिपत्र", kn: "ಸಮಯೋಚಿತ ಸುತ್ತೋಲೆಗಳು"})},
+                's11_title': {type: 'info', text: t({en: "--- Transport (Only if applicable) ---", te: "--- రవాణా (వర్తిస్తే మాత్రమే) ---", hi: "--- परिवहन (केवल यदि लागू हो) ---", kn: "--- ಸಾರಿಗೆ (ಅನ್ವಯಿಸಿದರೆ ಮಾತ್ರ) ---"})},
+                's11_driver': {type: 'rating_1_5', text: t({en: "Driver behaviour", te: "డ్రైవర్ ప్రవర్తన", hi: "ड्राइवर का व्यवहार", kn: "ಚಾಲಕನ ನಡವಳಿಕೆ"})},
+                's11_safety': {type: 'rating_1_5', text: t({en: "Safety during travel", te: "ప్రయాణ సమయంలో భద్రత", hi: "यात्रा के दौरान सुरक्षा", kn: "ಪ್ರಯಾಣದ ಸಮಯದಲ್ಲಿ ಸುರಕ್ಷತೆ"})},
+                's11_punctuality': {type: 'rating_1_5', text: t({en: "Punctuality", te: "సమయపాలన", hi: "समय की पाबंदी", kn: "ಸಮಯಪ್ರಜ್ಞೆ"})},
+                's11_cleanliness': {type: 'rating_1_5', text: t({en: "Bus cleanliness", te: "బస్సు శుభ్రత", hi: "बस की सफाई", kn: "ಬಸ್ ಸ್ವಚ್ಛತೆ"})},
+                's11_comment': {type: 'text', text: t({en: "Any comments on Transport?", te: "రవాణాపై ఏవైనా వ్యాఖ్యలు ఉన్నాయా?", hi: "परिवहन पर कोई टिप्पणी?", kn: "ಸಾರಿಗೆಯ ಕುರಿತು ಯಾವುದೇ ಕಾಮೆಂಟ್‌ಗಳಿವೆಯೇ?"}), placeholder: t({en: "Type comment or 'NA'", te: "వ్యాఖ్యను లేదా 'NA' అని టైప్ చేయండి", hi: "टिप्पणी टाइप करें या 'NA'", kn: "ಕಾಮೆಂಟ್ ಟೈಪ್ ಮಾಡಿ ಅಥವಾ 'NA'"})},
+                's12_title': {type: 'info', text: t({en: "--- Overall School Rating ---", te: "--- పాఠశాల మొత్తం రేటింగ్ ---", hi: "--- समग्र स्कूल रेटिंग ---", kn: "--- ಒಟ್ಟಾರೆ ಶಾಲಾ ರೇಟಿಂಗ್ ---"})},
+                's12_satisfaction': {type: 'rating_1_10', text: t({en: "Rate overall satisfaction (1=Low, 10=High)", te: "మొత్తం సంతృప్తిని రేట్ చేయండి (1=తక్కువ, 10=అధికం)", hi: "समग्र संतुष्टि को रेट करें (1=कम, 10=अधिक)", kn: "ಒಟ್ಟಾರೆ ತೃಪ್ತಿಯನ್ನು ರೇಟ್ ಮಾಡಿ (1=ಕಡಿಮೆ, 10=ಹೆಚ್ಚು)"})},
+                's12_suggestion': {type: 'text', text: t({en: "Final Suggestion Box: Please share any honest feedback to help us improve.", te: "తుది సూచనల పెట్టె: మేము మెరుగుపరచడానికి సహాయపడటానికి దయచేసి ఏదైనా నిజాయితీ అభిప్రాయాన్ని పంచుకోండి.", hi: "अंतिम सुझाव बॉक्स: कृपया हमें बेहतर बनाने में मदद करने के लिए कोई भी ईमानदार प्रतिक्रिया साझा करें।", kn: "ಅಂತಿಮ ಸಲಹೆ ಪೆಟ್ಟಿಗೆ: ನಾವು ಸುಧಾರಿಸಲು ಸಹಾಯ ಮಾಡಲು ದಯವಿಟ್ಟು ಯಾವುದೇ ಪ್ರಾಮಾಣಿಕ ಪ್ರತಿಕ್ರಿಯೆಯನ್ನು ಹಂಚಿಕೊಳ್ಳಿ."}), placeholder: t({en: "Type your suggestions...", te: "మీ సూచనలను టైప్ చేయండి...", hi: "अपने सुझाव टाइप करें...", kn: "ನಿಮ್ಮ ಸಲಹೆಗಳನ್ನು ಟೈಪ್ ಮಾಡಿ..."})},
+                'end': { type: 'info', text: t({en:"Thank you for your valuable feedback! Your submission is complete. ✅", te:"మీ విలువైన అభిప్రాయానికి ధన్యవాదాలు! మీ సమర్పణ పూర్తయింది. ✅", hi:"आपकी बहुमूल्य प्रतिक्रिया के लिए धन्यवाद! आपका सबमिशन पूरा हो गया है। ✅", kn:"ನಿಮ್ಮ ಅಮೂಲ್ಯವಾದ ಪ್ರತಿಕ್ರಿಯೆಗಾಗಿ ಧನ್ಯವಾದಗಳು! ನಿಮ್ಮ ಸಲ್ಲಿಕೆ ಪೂರ್ಣಗೊಂಡಿದೆ. ✅"}) },
+            });
+            return questions;
+        };
+        
+        ['en', 'te', 'hi', 'kn'].forEach(lang => {
+            translations.g3_g10 = translations.g3_g10 || {};
+            translations.g3_g10[lang] = buildFormTranslations(lang);
+        });
+        
+        questionFlow = [
+          'description', 's1_title', 's1_studentName', 's1_parentName', 's1_mobile', 's2_title',
+          's2_eng_overall', 's2_eng_followup', 's2_mat_overall', 's2_mat_followup', 's2_sci_overall', 's2_sci_followup', 's2_soc_overall', 's2_soc_followup',
+          's2_hin_overall', 's2_hin_followup', 's2_tel_overall', 's2_tel_followup', 's2_com_overall', 's2_com_followup', 's2_art_overall', 's2_art_followup',
+          's2_pt_overall', 's2_pt_followup', 's2_val_overall', 's2_val_followup', 's2_comment',
+          's3_title', 's3_management', 's3_followup', 's3_communication', 's3_monitoring', 's3_punctuality', 's3_comment',
+          's4_title', 's4_supervision', 's4_discipline', 's4_guidance', 's4_availability', 's4_planning', 's4_comment',
+          's5_title', 's5_discipline', 's5_academic', 's5_professional', 's5_visibility', 's5_approachable', 's5_comment',
+          's6_title', 's6_culture', 's6_academics', 's6_leadership', 's6_action', 's6_improvements', 's6_comment',
+          's7_title', 's7_bullying', 's7_mobile', 's7_social', 's7_seriousness', 's7_peer',
+          's8_title', 's8_quality', 's8_timely', 's8_feedback', 's8_supervision',
+          's9_title', 's9_classroom', 's9_lab', 's9_library', 's9_washroom', 's9_water', 's9_playground',
+          's10_title', 's10_diary', 's10_portal', 's10_meetings', 's10_circulars',
+          's11_title', 's11_driver', 's11_safety', 's11_punctuality', 's11_cleanliness', 's11_comment',
+          's12_title', 's12_satisfaction', 's12_suggestion',
+          'end'
+        ];
+      };
+
+      const addBubble = (text, type) => {
+          const bubble = document.createElement('div');
+          bubble.className = (type === 'info') ? 'chat-bubble bubble-info' : `chat-bubble bubble-${type}`;
+          if(type === 'error') bubble.classList.add('bubble-error');
+          bubble.textContent = text;
+          chatLog.appendChild(bubble);
+          chatLog.scrollTop = chatLog.scrollHeight;
+      };
+
+      const showTypingIndicator = () => {
+        const indicator = document.createElement('div');
+        indicator.className = 'typing-indicator';
+        indicator.innerHTML = `<span></span><span></span><span></span>`;
+        chatLog.appendChild(indicator);
+        chatLog.scrollTop = chatLog.scrollHeight;
+        return indicator;
+      }
+
+      const processStep = () => {
+        if (questionQueue.length === 0) return;
+        const key = questionQueue[0];
+        const indicator = showTypingIndicator();
+
+        setTimeout(() => {
+            chatLog.removeChild(indicator);
+            if (key === 'langSelect') {
+                addBubble(translations.common.langSelect.text, 'school');
+                renderLanguageSelection();
+            } else if (key === 'gradeSelect') {
+                addBubble(translations.common.gradeSelect[selectedLang].text, 'school');
+                renderGradeSelection();
+            } else {
+                const stepData = translations.g3_g10[selectedLang][key];
+                addBubble(stepData.text, stepData.type === 'info' ? 'info' : 'school');
+                if (stepData.type === 'info') {
+                    questionQueue.shift();
+                    updateProgressBar();
+                    setTimeout(processStep, 1000);
+                } else {
+                    renderInput(stepData);
+                }
+            }
+        }, 1200);
+      };
+
+      const renderLanguageSelection = () => {
+          inputArea.innerHTML = '';
+          const buttonsContainer = document.createElement('div');
+          buttonsContainer.className = 'choice-buttons';
+          const languages = [
+              { code: 'en', name: 'English' }, { code: 'te', name: 'తెలుగు Telugu' },
+              { code: 'hi', name: 'हिन्दी Hindi' }, { code: 'kn', name: 'ಕನ್ನಡ Kannada' }
+          ];
+          languages.forEach(lang => {
+              const button = document.createElement('button');
+              button.className = 'choice-btn';
+              button.textContent = lang.name;
+              button.onclick = () => {
+                  selectedLang = lang.code; 
+                  handleAnswer('language', lang.name);
+              };
+              buttonsContainer.appendChild(button);
+          });
+          inputArea.appendChild(buttonsContainer);
+      };
+
+      const renderGradeSelection = () => {
+          inputArea.innerHTML = '';
+          const buttonsContainer = document.createElement('div');
+          buttonsContainer.className = 'choice-buttons';
+          const options = translations.common.gradeSelect[selectedLang].options;
+          options.forEach(option => {
+              const button = document.createElement('button');
+              button.className = 'choice-btn';
+              button.textContent = option;
+              button.onclick = () => handleAnswer('class', option);
+              buttonsContainer.appendChild(button);
+          });
+          inputArea.appendChild(buttonsContainer);
+      };
+
+      const renderInput = (stepData) => {
+        inputArea.innerHTML = '';
+        const currentKey = questionQueue[0];
+
+        if (stepData.type === 'text') {
+            const wrapper = document.createElement('div');
+            wrapper.className = 'input-wrapper';
+            const input = document.createElement('input');
+            input.type = currentKey.includes('mobile') ? 'tel' : 'text';
+            input.className = 'form-control';
+            input.placeholder = stepData.placeholder;
+            const button = document.createElement('button');
+            button.className = 'btn-send';
+            button.innerHTML = `<svg fill="currentColor" viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>`;
+            wrapper.appendChild(input); wrapper.appendChild(button);
+            inputArea.appendChild(wrapper);
+            input.focus();
+            const submit = () => {
+                const value = input.value.trim();
+                if (currentKey.includes('mobile')) {
+                    if (/^\d{10}$/.test(value)) handleAnswer(currentKey, value);
+                    else if (!document.querySelector('.bubble-error')) addBubble(translations.common.mobileError[selectedLang], 'error');
+                } else if (value) {
+                    handleAnswer(currentKey, value);
+                }
+            };
+            button.onclick = submit;
+            input.onkeydown = (e) => { if (e.key === 'Enter') submit(); };
+
+        } else if (stepData.type === 'rating_1_5') {
+            const buttonsContainer = document.createElement('div');
+            buttonsContainer.className = 'rating-emoji-buttons';
+            const tooltips = translations.common.ratingTooltips[selectedLang];
+            for (let i = 1; i <= 5; i++) {
+                const itemWrapper = document.createElement('div');
+                itemWrapper.className = 'rating-item-wrapper';
+                const button = document.createElement('button');
+                button.className = 'rating-emoji-btn';
+                button.innerHTML = translations.common.ratingEmojis[i];
+                button.onclick = () => {
+                    // Disable all buttons after one is clicked to prevent multiple submissions
+                    buttonsContainer.querySelectorAll('.rating-emoji-btn').forEach(btn => btn.disabled = true);
+                    button.classList.add('selected');
+                    setTimeout(() => handleAnswer(currentKey, `${tooltips[i]} (${i})`, i), 300);
+                };
+                const label = document.createElement('span');
+                label.className = 'rating-label';
+                label.textContent = tooltips[i];
+                itemWrapper.appendChild(button); itemWrapper.appendChild(label);
+                buttonsContainer.appendChild(itemWrapper);
+            }
+            inputArea.appendChild(buttonsContainer);
+
+        } else if (stepData.type === 'choice_multi') {
+            const buttonsContainer = document.createElement('div');
+            buttonsContainer.className = 'choice-buttons';
+            const followupData = translations.common.subjectFollowupOptions[selectedLang];
+            followupData.options.forEach(option => {
+                const button = document.createElement('button');
+                button.className = 'choice-btn';
+                button.textContent = option;
+                button.onclick = () => {
+                    if (button.textContent === followupData.options[followupData.options.length - 1]) { // If "Skip" is clicked
+                        handleAnswer(currentKey, button.textContent, [button.textContent]);
+                    } else {
+                        button.classList.toggle('selected');
+                        // Unselect other options if "Skip" was selected before
+                        const allButtons = buttonsContainer.querySelectorAll('.choice-btn');
+                        allButtons[allButtons.length - 1].classList.remove('selected');
+                    }
+                };
+                buttonsContainer.appendChild(button);
+            });
+            const submitBtn = document.createElement('button');
+            submitBtn.className = 'btn-submit-choices';
+            submitBtn.textContent = followupData.submit;
+            submitBtn.onclick = () => {
+                const selected = Array.from(buttonsContainer.querySelectorAll('.choice-btn.selected')).map(b => b.textContent);
+                if (selected.length > 0) {
+                    handleAnswer(currentKey, selected.join(', '), selected);
+                }
+            };
+            inputArea.appendChild(buttonsContainer);
+            inputArea.appendChild(submitBtn);
+
+        } else if (stepData.type === 'rating_1_10') {
+            const buttonsContainer = document.createElement('div');
+            buttonsContainer.className = 'choice-buttons';
+            buttonsContainer.style.gridTemplateColumns = 'repeat(5, 1fr)';
+            for (let i = 1; i <= 10; i++) {
+                const button = document.createElement('button');
+                button.className = 'choice-btn';
+                button.textContent = i;
+                button.onclick = () => handleAnswer(currentKey, i, i);
+                buttonsContainer.appendChild(button);
+            }
+            inputArea.appendChild(buttonsContainer);
+        }
+      };
+
+      const handleAnswer = (key, textValue, dataValue) => {
+          document.querySelector('.bubble-error')?.remove();
+          addBubble(textValue, 'user');
+          formData[key] = dataValue || textValue;
+          inputArea.innerHTML = '';
+
+          // This logic determines the next question
+          if (key === 'language') {
+             questionQueue.shift(); // remove 'langSelect'
+          } else if (key === 'class') {
+              questionQueue = [...questionFlow]; // Set the main question flow
+              headerTitle.children[1].textContent = translations.g3_g10[selectedLang].title;
+          } else {
+              // Logic for conditional questions (e.g., skip followup if rating is good)
+              if (key.endsWith('_overall') && formData[key] >= 4) { // If rating is 4 or 5
+                  questionQueue.shift(); // remove the rating question
+                  questionQueue.shift(); // ALSO remove the followup question
+              } else {
+                  questionQueue.shift(); // remove the current question
+              }
+          }
+
+          updateProgressBar();
+          setTimeout(processStep, 500);
+      }
+
+      const updateProgressBar = () => {
+          const totalQuestions = questionFlow.length;
+          if (!totalQuestions) return;
+          const questionsLeft = questionQueue.length;
+          const completedQuestions = totalQuestions - questionsLeft;
+          progressBar.style.width = `${(completedQuestions / totalQuestions) * 100}%`;
+      }
+
+      // --- INITIALIZE ---
+      setupForm();
+      questionQueue = ['langSelect', 'gradeSelect'];
+      processStep();
+    });
+  </script>
+</body>
+</html>
