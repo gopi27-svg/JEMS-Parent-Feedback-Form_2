@@ -282,6 +282,9 @@
   </div>
 
   <script>
+    // --- UPDATED WEB APP URL ---
+    const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwwCvLSgq-OiGJXv3I9JKgpyGpyV4eyE4lS_dAbg5TtHw5iGEG2eViv3WIb0hCtayAo/exec";
+
     document.addEventListener('DOMContentLoaded', () => {
       const chatLog = document.getElementById('chat-log');
       const inputArea = document.getElementById('input-area');
@@ -293,6 +296,32 @@
       const formData = {};
       const translations = {};
       let questionFlow = [];
+
+      // --- SUBMIT FUNCTION ---
+      const submitForm = () => {
+          // Show loading message
+          const loadingBubble = document.createElement('div');
+          loadingBubble.className = 'chat-bubble bubble-info';
+          loadingBubble.textContent = "Submitting your feedback... ⏳";
+          chatLog.appendChild(loadingBubble);
+          chatLog.scrollTop = chatLog.scrollHeight;
+
+          fetch(WEB_APP_URL, {
+              method: "POST",
+              headers: { "Content-Type": "text/plain;charset=utf-8" }, 
+              body: JSON.stringify(formData)
+          })
+          .then(response => response.json())
+          .then(data => {
+              loadingBubble.remove();
+              console.log("Submission successful", data);
+          })
+          .catch(error => {
+              loadingBubble.remove();
+              console.error("Submission error", error);
+              // GAS often returns opaque responses due to CORS, but data is usually saved.
+          });
+      };
 
       const setupForm = () => {
         translations.common = {
@@ -471,11 +500,20 @@
                 renderGradeSelection();
             } else {
                 const stepData = translations.g3_g10[selectedLang][key];
+                
+                // --- TRIGGER SUBMISSION IF THIS IS THE END STEP ---
+                if (key === 'end') {
+                    submitForm();
+                }
+                
                 addBubble(stepData.text, stepData.type === 'info' ? 'info' : 'school');
                 if (stepData.type === 'info') {
                     questionQueue.shift();
                     updateProgressBar();
-                    setTimeout(processStep, 1000);
+                    // Stop recursing if this was the last step
+                    if (key !== 'end') {
+                        setTimeout(processStep, 1000);
+                    }
                 } else {
                     renderInput(stepData);
                 }
